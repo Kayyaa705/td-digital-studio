@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectraVote — Student Council Election Portal (STD XI &amp; XII)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --bg: #f0fdfa;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --ok: #059669;
+    }
+    body.theme-emerald { --primary: #0d9488; --primary-dark: #0f766e; --primary-soft: #ccfbf1; --bg: #f0fdfa; }
+    body.theme-navy { --primary: #1d4ed8; --primary-dark: #1e3a8a; --primary-soft: #dbeafe; --bg: #eff6ff; }
+    body.theme-purple { --primary: #7c3aed; --primary-dark: #5b21b6; --primary-soft: #ede9fe; --bg: #f5f3ff; }
+    body.theme-slate { --primary: #334155; --primary-dark: #0f172a; --primary-soft: #e2e8f0; --bg: #f1f5f9; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+    .helper-bar {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .helper-bar a { color: #38bdf8; font-weight: 700; text-decoration: none; }
+
+    .school-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 20px;
+    }
+    .school-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .school-brand { display: flex; align-items: center; gap: 12px; }
+    .school-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      overflow: hidden;
+    }
+    .school-logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .theme-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .theme-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .theme-btn.active { background: #fff; color: var(--primary-dark); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 0; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+    .field-label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .inp, .sel {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+
+    .cand-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .cand-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .g-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    .g-boy { background: #dbeafe; color: #1d4ed8; }
+    .g-girl { background: #fce7f3; color: #be185d; }
+
+    .counter-bar {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .rule-ok { color: var(--ok); font-weight: 800; }
+    .rule-bad { color: var(--danger); font-weight: 800; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 800; }
+
+    .alert-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .alert-ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media print { .helper-bar, .nav-tabs, .theme-pills, .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="theme-emerald">
+  <div class="helper-bar" id="helperBar">
+    <span>Prototype cho Job Freelancer.com: <strong>"Secure Student Election Voting Portal (STD XI &amp; XII)"</strong> (thêm <code>?clean=1</code> vào URL khi gửi khách)</span>
+    <a href="../../bounty-hunter.html">← Quay lại Trung Tâm Săn Bounty &amp; Job</a>
+  </div>
+
+  <header class="school-header">
+    <div class="school-header-inner">
+      <div class="school-brand">
+        <div class="school-logo-box" id="schoolLogoBox">EV</div>
+        <div>
+          <h1 id="schoolTitle" style="font-size:1.3rem;font-weight:800;">St. Xavier Senior Secondary School</h1>
+          <div style="font-size:0.84rem;opacity:0.92;">
+            Student Council Election <strong id="headerYear">2026–2027</strong> • Window: <span id="headerWindow">00:00 – 23:59</span>
+          </div>
+        </div>
+      </div>
+      <div class="theme-pills" id="themePills">
+        <button type="button" class="theme-btn active" data-theme="theme-emerald">Emerald Teal</button>
+        <button type="button" class="theme-btn" data-theme="theme-navy">Royal Navy</button>
+        <button type="button" class="theme-btn" data-theme="theme-purple">Imperial Purple</button>
+        <button type="button" class="theme-btn" data-theme="theme-slate">Midnight Slate</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="nav-tabs no-print">
+      <button type="button" class="tab-btn active" data-tab="pVoter">1. Voter Login &amp; 2-Step Ballot</button>
+      <button type="button" class="tab-btn" data-tab="pAdmin">2. Admin Controls &amp; CSV Uploads</button>
+      <button type="button" class="tab-btn" data-tab="pResults">3. Final Results &amp; Audit Report</button>
+    </nav>
+
+    <!-- TAB 1: VOTER LOGIN & 2-STEP BALLOT -->
+    <section class="panel active" id="pVoter">
+      <div id="windowBlockedBanner" class="alert-box alert-err" style="display:none;"></div>
+
+      <div id="loginView" class="card" style="max-width:640px;margin:0 auto;">
+        <h2 style="font-size:1.22rem;font-weight:800;margin-bottom:6px;">Voter Authentication (STD XI &amp; XII Election)</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">Sign in with your Full Name, GRNO / Staff ID, and password. Strict one-vote-per-user timestamp lock is enforced.</p>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;font-size:0.82rem;">
+          <strong>Quick Demo Logins (1-Click Fill):</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;" id="quickVoterBtns"></div>
+        </div>
+
+        <form id="voterLoginForm">
+          <label class="field-label" for="vName">Full Name *</label>
+          <input type="text" id="vName" class="inp" placeholder="e.g. Aarav Sharma" required>
+          <label class="field-label" for="vId">GRNO / Staff ID *</label>
+          <input type="text" id="vId" class="inp" placeholder="e.g. GR101 or STF01" required>
+          <label class="field-label" for="vPass">Password *</label>
+          <input type="password" id="vPass" class="inp" placeholder="Default equals GRNO / Staff ID" required>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Verify &amp; Enter Voting Booth →</button>
+        </form>
+      </div>
+
+      <div id="ballotView" style="display:none;">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <strong id="loggedVoterLabel">Logged in</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">Ballot Rule: Select exactly <strong id="ruleCountLbl">7</strong> candidates per class, including at least <strong>1 Boy</strong> and <strong>1 Girl</strong>.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="changePassBtn">Change My Password</button>
+            <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div id="changePassBox" class="card" style="display:none;max-width:440px;">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:8px;">Self-Service Password Update</h3>
+          <input type="password" id="newVoterPass" class="inp" placeholder="Enter new password (min 4 chars)">
+          <button type="button" class="btn btn-primary" id="saveVoterPassBtn">Save Password</button>
+        </div>
+
+        <!-- Step 1: STD XI -->
+        <div id="stepXI" class="card">
+          <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:10px;">Step 1 of 2 — STD XI Candidates (Alphabetical Order)</h2>
+          <div class="counter-bar" id="counterXI"></div>
+          <div class="cand-grid" id="gridXI"></div>
+          <div style="margin-top:16px;text-align:right;">
+            <button type="button" class="btn btn-primary" id="toStepXIIBtn" disabled>Proceed to Step 2: STD XII Ballot →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: STD XII -->
+        <div id="stepXII" class="card" style="display:none;">
+          <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:10px;">Step 2 of 2 — STD XII Candidates (Alphabetical Order)</h2>
+          <div class="counter-bar" id="counterXII"></div>
+          <div class="cand-grid" id="gridXII"></div>
+          <div style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="backToXIBtn">← Back to STD XI</button>
+            <button type="button" class="btn btn-ok" id="submitBallotBtn" disabled>🔒 Lock &amp; Submit Final Vote</button>
+          </div>
+        </div>
+
+        <div id="voteReceiptBox" class="alert-box alert-ok" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADMIN CONTROLS -->
+    <section class="panel" id="pAdmin">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:12px;">Branding, Rules &amp; Scheduled Window</h2>
+          <label class="field-label" for="admSchool">School Name</label>
+          <input type="text" id="admSchool" class="inp" value="St. Xavier Senior Secondary School">
+
+          <label class="field-label" for="admLogoFile">Upload School Logo (PNG/JPG/WEBP)</label>
+          <input type="file" id="admLogoFile" class="inp" accept="image/png,image/jpeg,image/webp">
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="admYearSel">Voting Year</label>
+              <select id="admYearSel" class="sel">
+                <option value="2026–2027">2026–2027</option>
+                <option value="2025–2026">2025–2026</option>
+                <option value="CUSTOM">Custom Year...</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="admReqCount">Required Candidates / Class</label>
+              <input type="number" id="admReqCount" class="inp" min="1" max="10" value="7">
+            </div>
+          </div>
+          <input type="text" id="admYearCustom" class="inp" placeholder="Enter custom voting year (e.g. 2027–2028)" style="display:none;">
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="admStart">Voting Start Time</label>
+              <input type="time" id="admStart" class="inp" value="00:00">
+            </div>
+            <div>
+              <label class="field-label" for="admEnd">Voting End Time</label>
+              <input type="time" id="admEnd" class="inp" value="23:59">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="saveAdminSettingsBtn">Apply Admin Settings</button>
+            <button type="button" class="btn btn-outline" id="bulkResetPassBtn">One-Click Bulk Password Reset</button>
+            <button type="button" class="btn btn-danger" id="endElectionBtn">End Election &amp; Unlock Audit Log</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:12px;">Bulk CSV Uploads &amp; Voter Status</h2>
+          <label class="field-label" for="csvCandidatesFile">Upload Candidates CSV (Name,Class[XI/XII],Gender[Boy/Girl])</label>
+          <input type="file" id="csvCandidatesFile" class="inp" accept=".csv,.txt">
+
+          <label class="field-label" for="csvVotersFile">Upload Voters CSV (FullName,ID,Role[Student/Teacher])</label>
+          <input type="file" id="csvVotersFile" class="inp" accept=".csv,.txt">
+
+          <h3 style="font-size:0.95rem;font-weight:800;margin:8px 0;">Registered Voters (Live Voted/Pending)</h3>
+          <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody id="adminVoterTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FINAL RESULTS & AUDIT -->
+    <section class="panel" id="pResults">
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-size:0.8rem;color:var(--muted);">Total Votes Cast</div>
+          <strong id="resTotalCast" style="font-size:1.6rem;">0</strong>
+        </div>
+        <div class="card">
+          <div style="font-size:0.8rem;color:var(--muted);">Student Turnout</div>
+          <strong id="resStudentTurnout" style="font-size:1.6rem;color:var(--primary);">0 / 0</strong>
+        </div>
+        <div class="card">
+          <div style="font-size:0.8rem;color:var(--muted);">Teacher Turnout</div>
+          <strong id="resTeacherTurnout" style="font-size:1.6rem;color:var(--ok);">0 / 0</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;" class="no-print">
+        <button type="button" class="btn btn-primary" id="exportResultsCsvBtn">Export Final Results CSV</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">Print Official Tally</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:10px;">STD XI Ranked Leaderboard</h3>
+          <div class="table-wrap">
+            <table><thead><tr><th>Rank</th><th>Candidate</th><th>Gender</th><th>Votes</th></tr></thead><tbody id="resTbodyXI"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:10px;">STD XII Ranked Leaderboard</h3>
+          <div class="table-wrap">
+            <table><thead><tr><th>Rank</th><th>Candidate</th><th>Gender</th><th>Votes</th></tr></thead><tbody id="resTbodyXII"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">End-of-Election Audit Log ("Who Voted For Whom")</h3>
+        <div id="auditLockNotice" class="alert-box alert-warn">
+          Audit report is sealed while voting is active. Click <strong>"End Election &amp; Unlock Audit Log"</strong> in Admin Controls (or wait until Closing Time) to inspect!
+        </div>
+        <div id="auditTableWrap" class="table-wrap" style="display:none;">
+          <table>
+            <thead><tr><th>Timestamp</th><th>Voter (ID • Role)</th><th>STD XI Picks</th><th>STD XII Picks</th></tr></thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      if (window.location.search.indexOf('clean=1') !== -1) {
+        document.getElementById('helperBar').style.display = 'none';
+      }
+
+      var state = {
+        schoolName: 'St. Xavier Senior Secondary School',
+        votingYear: '2026–2027',
+        startTime: '00:00',
+        endTime: '23:59',
+        reqCount: 7,
+        electionEnded: false,
+        currentUser: null,
+        pickXI: [],
+        pickXII: [],
+        candidates: [
+          { id: 'c1', name: 'Aarav Patel', cls: 'XI', gender: 'Boy', votes: 14 },
+          { id: 'c2', name: 'Ananya Verma', cls: 'XI', gender: 'Girl', votes: 18 },
+          { id: 'c3', name: 'Devansh Kulkarni', cls: 'XI', gender: 'Boy', votes: 11 },
+          { id: 'c4', name: 'Diya Nair', cls: 'XI', gender: 'Girl', votes: 15 },
+          { id: 'c5', name: 'Ishaan Gupta', cls: 'XI', gender: 'Boy', votes: 12 },
+          { id: 'c6', name: 'Kavya Iyer', cls: 'XI', gender: 'Girl', votes: 16 },
+          { id: 'c7', name: 'Rohan Mehta', cls: 'XI', gender: 'Boy', votes: 9 },
+          { id: 'c8', name: 'Sanya Kapoor', cls: 'XI', gender: 'Girl', votes: 13 },
+          { id: 'c9', name: 'Vihaan Joshi', cls: 'XI', gender: 'Boy', votes: 10 },
+          { id: 'c10', name: 'Zoya Khan', cls: 'XI', gender: 'Girl', votes: 17 },
+          { id: 'c11', name: 'Aditya Rao', cls: 'XII', gender: 'Boy', votes: 19 },
+          { id: 'c12', name: 'Bhavya Singh', cls: 'XII', gender: 'Girl', votes: 21 },
+          { id: 'c13', name: 'Chirag Desai', cls: 'XII', gender: 'Boy', votes: 13 },
+          { id: 'c14', name: 'Esha Chatterjee', cls: 'XII', gender: 'Girl', votes: 16 },
+          { id: 'c15', name: 'Kabir Malhotra', cls: 'XII', gender: 'Boy', votes: 15 },
+          { id: 'c16', name: 'Meera Menon', cls: 'XII', gender: 'Girl', votes: 20 },
+          { id: 'c17', name: 'Nikhil Bansal', cls: 'XII', gender: 'Boy', votes: 12 },
+          { id: 'c18', name: 'Riya Agarwal', cls: 'XII', gender: 'Girl', votes: 14 },
+          { id: 'c19', name: 'Siddharth Bose', cls: 'XII', gender: 'Boy', votes: 11 },
+          { id: 'c20', name: 'Tanvi Saxena', cls: 'XII', gender: 'Girl', votes: 18 }
+        ],
+        voters: [
+          { id: 'GR101', name: 'Aarav Sharma', role: 'Student', password: 'GR101', votedAt: null },
+          { id: 'GR102', name: 'Neha Kulkarni', role: 'Student', password: 'GR102', votedAt: null },
+          { id: 'GR103', name: 'Ritik Verma', role: 'Student', password: 'GR103', votedAt: '2026-11-27 09:15:10' },
+          { id: 'STF01', name: 'Mrs. Sunita Rao', role: 'Teacher', password: 'STF01', votedAt: null },
+          { id: 'STF02', name: 'Mr. Rajesh Nair', role: 'Teacher', password: 'STF02', votedAt: '2026-11-27 09:42:05' }
+        ],
+        auditLog: [
+          { ts: '2026-11-27 09:15:10', voter: 'Ritik Verma (GR103 • Student)', xi: 'Aarav Patel, Ananya Verma, Diya Nair, Ishaan Gupta, Kavya Iyer, Sanya Kapoor, Zoya Khan', xii: 'Aditya Rao, Bhavya Singh, Esha Chatterjee, Kabir Malhotra, Meera Menon, Riya Agarwal, Tanvi Saxena' },
+          { ts: '2026-11-27 09:42:05', voter: 'Mr. Rajesh Nair (STF02 • Teacher)', xi: 'Aarav Patel, Ananya Verma, Devansh Kulkarni, Diya Nair, Kavya Iyer, Rohan Mehta, Zoya Khan', xii: 'Aditya Rao, Bhavya Singh, Chirag Desai, Kabir Malhotra, Meera Menon, Nikhil Bansal, Tanvi Saxena' }
+        ]
+      };
+
+      // Themes
+      Array.prototype.slice.call(document.querySelectorAll('.theme-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.slice.call(document.querySelectorAll('.theme-btn')).forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.body.className = btn.getAttribute('data-theme');
+        });
+      });
+
+      // Tabs
+      Array.prototype.slice.call(document.querySelectorAll('.tab-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.slice.call(document.querySelectorAll('.tab-btn')).forEach(function (b) { b.classList.remove('active'); });
+          Array.prototype.slice.call(document.querySelectorAll('.panel')).forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+          if (btn.getAttribute('data-tab') === 'pResults') renderResults();
+          if (btn.getAttribute('data-tab') === 'pAdmin') renderAdminVoters();
+        });
+      });
+
+      function isWindowOpen() {
+        if (state.electionEnded) return false;
+        var now = new Date();
+        var cur = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        return cur >= state.startTime && cur <= state.endTime;
+      }
+
+      function refreshWindowBanner() {
+        var b = document.getElementById('windowBlockedBanner');
+        document.getElementById('headerWindow').textContent = state.startTime + ' – ' + state.endTime;
+        if (state.electionEnded) {
+          b.textContent = '🔒 Election has been closed by Admin. Voting is locked and Audit Log is now unlocked in Tab 3.';
+          b.style.display = 'block';
+        } else if (!isWindowOpen()) {
+          b.textContent = '⏰ Voting Window Closed (' + state.startTime + ' – ' + state.endTime + '). Student/Teacher logins are blocked outside scheduled hours.';
+          b.style.display = 'block';
+        } else {
+          b.style.display = 'none';
+        }
+      }
+
+      function renderQuickLogins() {
+        var wrap = document.getElementById('quickVoterBtns');
+        wrap.innerHTML = '';
+        state.voters.filter(function (v) { return !v.votedAt; }).slice(0, 3).forEach(function (v) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn btn-outline';
+          b.style.padding = '6px 10px';
+          b.style.fontSize = '0.78rem';
+          b.textContent = v.name + ' (' + v.id + ' • ' + v.role + ')';
+          b.addEventListener('click', function () {
+            document.getElementById('vName').value = v.name;
+            document.getElementById('vId').value = v.id;
+            document.getElementById('vPass').value = v.password;
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function initials(name) {
+        var parts = String(name || 'C').trim().split(/\s+/);
+        return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+      }
+
+      function validateSelection(picks) {
+        var boys = picks.filter(function (c) { return c.gender === 'Boy'; }).length;
+        var girls = picks.filter(function (c) { return c.gender === 'Girl'; }).length;
+        var okCount = picks.length === state.reqCount;
+        var okGender = boys >= 1 && girls >= 1;
+        return { ok: okCount && okGender, count: picks.length, boys: boys, girls: girls, okCount: okCount, okGender: okGender };
+      }
+
+      function renderBallotClass(cls) {
+        var grid = document.getElementById(cls === 'XI' ? 'gridXI' : 'gridXII');
+        var counter = document.getElementById(cls === 'XI' ? 'counterXI' : 'counterXII');
+        var picks = cls === 'XI' ? state.pickXI : state.pickXII;
+        var list = state.candidates.filter(function (c) { return c.cls === cls; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+        var v = validateSelection(picks);
+        counter.innerHTML =
+          '<span>Selected: <strong>' + v.count + ' / ' + state.reqCount + '</strong> (Boys: <strong>' + v.boys + '</strong>, Girls: <strong>' + v.girls + '</strong>)</span>' +
+          '<span class="' + (v.ok ? 'rule-ok' : 'rule-bad') + '">' +
+            (v.ok ? '✓ Requirement Met' : ('Need ' + state.reqCount + ' total with ≥1 Boy & ≥1 Girl')) +
+          '</span>';
+
+        if (cls === 'XI') document.getElementById('toStepXIIBtn').disabled = !v.ok;
+        else document.getElementById('submitBallotBtn').disabled = !v.ok;
+
+        grid.innerHTML = '';
+        list.forEach(function (c) {
+          var isSel = picks.some(function (x) { return x.id === c.id; });
+          var card = document.createElement('div');
+          card.className = 'cand-card' + (isSel ? ' selected' : '');
+          card.innerHTML =
+            '<div class="avatar">' + initials(c.name) + '</div>' +
+            '<div><strong style="font-size:0.93rem;">' + c.name + '</strong><br><span class="g-pill ' + (c.gender === 'Boy' ? 'g-boy' : 'g-girl') + '">' + c.gender + ' • STD ' + c.cls + '</span></div>';
+          card.addEventListener('click', function () {
+            var arr = cls === 'XI' ? state.pickXI : state.pickXII;
+            var idx = arr.findIndex(function (x) { return x.id === c.id; });
+            if (idx !== -1) arr.splice(idx, 1);
+            else if (arr.length < state.reqCount) arr.push(c);
+            else alert('You can only select ' + state.reqCount + ' candidates for STD ' + cls + '. Uncheck one first.');
+            renderBallotClass(cls);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('voterLoginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!isWindowOpen()) {
+          alert('Voting window is currently closed. Logins are blocked.');
+          return;
+        }
+        var name = document.getElementById('vName').value.trim().toLowerCase();
+        var id = document.getElementById('vId').value.trim().toUpperCase();
+        var pass = document.getElementById('vPass').value;
+        var found = state.voters.filter(function (v) { return v.id.toUpperCase() === id && v.name.toLowerCase() === name; })[0];
+        if (!found || found.password !== pass) {
+          alert('Invalid Full Name, GRNO/Staff ID, or Password!');
+          return;
+        }
+        if (found.votedAt) {
+          alert('Vote Locked! This ID already voted at ' + found.votedAt + '. One-vote-per-user enforced.');
+          return;
+        }
+        state.currentUser = found;
+        state.pickXI = [];
+        state.pickXII = [];
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('ballotView').style.display = 'block';
+        document.getElementById('voteReceiptBox').style.display = 'none';
+        document.getElementById('stepXI').style.display = 'block';
+        document.getElementById('stepXII').style.display = 'none';
+        document.getElementById('loggedVoterLabel').textContent = 'Voter: ' + found.name + ' (' + found.id + ' • ' + found.role + ')';
+        document.getElementById('ruleCountLbl').textContent = state.reqCount;
+        renderBallotClass('XI');
+        renderBallotClass('XII');
+      });
+
+      document.getElementById('toStepXIIBtn').addEventListener('click', function () {
+        document.getElementById('stepXI').style.display = 'none';
+        document.getElementById('stepXII').style.display = 'block';
+      });
+      document.getElementById('backToXIBtn').addEventListener('click', function () {
+        document.getElementById('stepXII').style.display = 'none';
+        document.getElementById('stepXI').style.display = 'block';
+      });
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        state.currentUser = null;
+        document.getElementById('ballotView').style.display = 'none';
+        document.getElementById('loginView').style.display = 'block';
+        renderQuickLogins();
+      });
+
+      document.getElementById('changePassBtn').addEventListener('click', function () {
+        var box = document.getElementById('changePassBox');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('saveVoterPassBtn').addEventListener('click', function () {
+        var np = document.getElementById('newVoterPass').value.trim();
+        if (np.length < 4 || !state.currentUser) { alert('Password must be at least 4 characters.'); return; }
+        state.currentUser.password = np;
+        document.getElementById('newVoterPass').value = '';
+        document.getElementById('changePassBox').style.display = 'none';
+        alert('Password updated successfully!');
+      });
+
+      document.getElementById('submitBallotBtn').addEventListener('click', function () {
+        if (!state.currentUser || !isWindowOpen()) return;
+        var ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
+        state.pickXI.forEach(function (c) { c.votes += 1; });
+        state.pickXII.forEach(function (c) { c.votes += 1; });
+        state.currentUser.votedAt = ts;
+        state.auditLog.push({
+          ts: ts,
+          voter: state.currentUser.name + ' (' + state.currentUser.id + ' • ' + state.currentUser.role + ')',
+          xi: state.pickXI.map(function (c) { return c.name; }).join(', '),
+          xii: state.pickXII.map(function (c) { return c.name; }).join(', ')
+        });
+        document.getElementById('stepXII').style.display = 'none';
+        var rec = document.getElementById('voteReceiptBox');
+        rec.innerHTML = '🎉 <strong>Vote Recorded &amp; Locked!</strong><br>Voter: ' + state.currentUser.name + ' (' + state.currentUser.id + ') • Timestamp: ' + ts;
+        rec.style.display = 'block';
+        renderQuickLogins();
+      });
+
+      // Admin handlers
+      document.getElementById('admYearSel').addEventListener('change', function (e) {
+        document.getElementById('admYearCustom').style.display = e.target.value === 'CUSTOM' ? 'block' : 'none';
+      });
+      document.getElementById('admLogoFile').addEventListener('change', function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) { document.getElementById('schoolLogoBox').innerHTML = '<img src="' + ev.target.result + '" alt="Logo">'; };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('saveAdminSettingsBtn').addEventListener('click', function () {
+        state.schoolName = document.getElementById('admSchool').value.trim() || state.schoolName;
+        var ySel = document.getElementById('admYearSel').value;
+        state.votingYear = ySel === 'CUSTOM' ? (document.getElementById('admYearCustom').value.trim() || state.votingYear) : ySel;
+        state.startTime = document.getElementById('admStart').value || '00:00';
+        state.endTime = document.getElementById('admEnd').value || '23:59';
+        state.reqCount = Math.max(1, Math.min(10, Number(document.getElementById('admReqCount').value) || 7));
+        state.electionEnded = false;
+        document.getElementById('schoolTitle').textContent = state.schoolName;
+        document.getElementById('headerYear').textContent = state.votingYear;
+        refreshWindowBanner();
+        alert('Admin settings applied!');
+      });
+      document.getElementById('bulkResetPassBtn').addEventListener('click', function () {
+        state.voters.forEach(function (v) { v.password = v.id; });
+        alert('All voter passwords reset to their default GRNO / Staff ID!');
+      });
+      document.getElementById('endElectionBtn').addEventListener('click', function () {
+        state.electionEnded = true;
+        refreshWindowBanner();
+        alert('Election closed! Audit log ("Who Voted For Whom") is now unlocked in Tab 3.');
+      });
+
+      document.getElementById('csvCandidatesFile').addEventListener('change', function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          var lines = String(ev.target.result || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          var added = 0;
+          lines.forEach(function (l, i) {
+            if (i === 0 && l.toLowerCase().indexOf('name') !== -1) return;
+            var cols = l.split(',').map(function (c) { return c.trim(); });
+            if (cols.length >= 3) {
+              state.candidates.push({ id: 'csv_' + Date.now() + '_' + i, name: cols[0], cls: cols[1].toUpperCase().indexOf('XII') !== -1 ? 'XII' : 'XI', gender: cols[2].toLowerCase().indexOf('girl') !== -1 ? 'Girl' : 'Boy', votes: 0 });
+              added++;
+            }
+          });
+          alert('Imported ' + added + ' candidates from CSV.');
+        };
+        r.readAsText(f, 'UTF-8');
+      });
+
+      document.getElementById('csvVotersFile').addEventListener('change', function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          var lines = String(ev.target.result || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          var added = 0;
+          lines.forEach(function (l, i) {
+            if (i === 0 && l.toLowerCase().indexOf('name') !== -1) return;
+            var cols = l.split(',').map(function (c) { return c.trim(); });
+            if (cols.length >= 2) {
+              var id = cols[1].toUpperCase();
+              state.voters.push({ id: id, name: cols[0], role: (cols[2] || '').toLowerCase().indexOf('teach') !== -1 ? 'Teacher' : 'Student', password: id, votedAt: null });
+              added++;
+            }
+          });
+          renderAdminVoters();
+          renderQuickLogins();
+          alert('Imported ' + added + ' voters from CSV.');
+        };
+        r.readAsText(f, 'UTF-8');
+      });
+
+      function renderAdminVoters() {
+        var tb = document.getElementById('adminVoterTbody');
+        tb.innerHTML = '';
+        state.voters.forEach(function (v) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td><strong>' + v.id + '</strong></td><td>' + v.name + '</td><td>' + v.role + '</td><td>' + (v.votedAt ? ('<span style="color:var(--ok);font-weight:700;">Voted (' + v.votedAt + ')</span>') : '<span style="color:var(--warn);font-weight:700;">Pending</span>') + '</td>';
+          tb.appendChild(tr);
+        });
+      }
+
+      function renderResults() {
+        var totalCast = state.voters.filter(function (v) { return !!v.votedAt; }).length;
+        var students = state.voters.filter(function (v) { return v.role === 'Student'; });
+        var teachers = state.voters.filter(function (v) { return v.role === 'Teacher'; });
+        document.getElementById('resTotalCast').textContent = totalCast;
+        document.getElementById('resStudentTurnout').textContent = students.filter(function (v) { return !!v.votedAt; }).length + ' / ' + students.length;
+        document.getElementById('resTeacherTurnout').textContent = teachers.filter(function (v) { return !!v.votedAt; }).length + ' / ' + teachers.length;
+
+        ['XI', 'XII'].forEach(function (cls) {
+          var tb = document.getElementById(cls === 'XI' ? 'resTbodyXI' : 'resTbodyXII');
+          tb.innerHTML = '';
+          state.candidates.filter(function (c) { return c.cls === cls; }).sort(function (a, b) { return b.votes - a.votes; }).forEach(function (c, i) {
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td>#' + (i + 1) + '</td><td><strong>' + c.name + '</strong></td><td>' + c.gender + '</td><td><strong>' + c.votes + '</strong></td>';
+            tb.appendChild(tr);
+          });
+        });
+
+        var unlocked = state.electionEnded || !isWindowOpen();
+        document.getElementById('auditLockNotice').style.display = unlocked ? 'none' : 'block';
+        document.getElementById('auditTableWrap').style.display = unlocked ? 'block' : 'none';
+        if (unlocked) {
+          var atb = document.getElementById('auditTbody');
+          atb.innerHTML = '';
+          state.auditLog.forEach(function (row) {
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td>' + row.ts + '</td><td><strong>' + row.voter + '</strong></td><td>' + row.xi + '</td><td>' + row.xii + '</td>';
+            atb.appendChild(tr);
+          });
+        }
+      }
+
+      document.getElementById('exportResultsCsvBtn').addEventListener('click', function () {
+        var lines = ['Class,Rank,Candidate,Gender,Votes'];
+        ['XI', 'XII'].forEach(function (cls) {
+          state.candidates.filter(function (c) { return c.cls === cls; }).sort(function (a, b) { return b.votes - a.votes; }).forEach(function (c, i) {
+            lines.push([cls, i + 1, '"' + c.name + '"', c.gender, c.votes].join(','));
+          });
+        });
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'election-results-' + state.votingYear + '.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      });
+
+      refreshWindowBanner();
+      renderQuickLogins();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giải Pháp Web Chốt Đơn, Menu QR &amp; Tool Tự Động Hóa | Vốn Duy Trì 0đ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --momo: #a50064;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px -12px rgba(37, 99, 235, 0.16);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-highlight {
+      color: var(--momo) !important;
+      background: #fdf2f8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #fbcfe8;
+      font-weight: 700;
+    }
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hero {
+      padding: 58px 0 52px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.09), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(165, 0, 100, 0.08), transparent 38%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #a7f3d0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      line-height: 1.22;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero-desc {
+      font-size: 1.03rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      max-width: 600px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-lg); }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn-momo { background: var(--momo); color: #fff; box-shadow: 0 12px 26px -8px rgba(165, 0, 100, 0.45); }
+    .btn-momo:hover { background: #850050; transform: translateY(-2px); }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-accent { background: var(--accent); color: #fff; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item strong { display: block; font-size: 1.22rem; font-weight: 800; }
+    .stat-item span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .hero-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+    }
+    .hero-card h3 { font-size: 1.16rem; margin-bottom: 14px; }
+    .benefit-list { list-style: none; display: grid; gap: 11px; margin-bottom: 18px; }
+    .benefit-list li { display: flex; gap: 10px; font-size: 0.9rem; color: #cbd5e1; }
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .hero-card-footer {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section { padding: 60px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .section-head h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; margin-bottom: 8px; }
+    .section-head p { color: var(--text-muted); font-size: 0.96rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .demo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .demo-banner { padding: 20px; color: #fff; }
+    .demo-banner.cafe { background: linear-gradient(135deg, #92400e, #d97706); }
+    .demo-banner.spa { background: linear-gradient(135deg, #065f46, #0d9488); }
+    .demo-banner.tool { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .demo-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .demo-banner h3 { font-size: 1.15rem; font-weight: 800; }
+    .demo-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+    .demo-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .demo-meta strong { color: var(--primary); }
+    .demo-features { list-style: none; display: grid; gap: 7px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px; flex: 1; }
+    .demo-features li::before { content: "✓ "; color: var(--accent); font-weight: 800; }
+    .demo-link {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #bfdbfe;
+    }
+    .demo-link:hover { background: var(--primary); color: #fff; }
+
+    /* Self-service Banner */
+    .auto-banner {
+      background: linear-gradient(135deg, #831843, #a50064);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px;
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .auto-banner h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+    .auto-banner p { font-size: 0.92rem; color: #fce7f3; max-width: 680px; }
+
+    .pricing-section { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .price-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .price-card.featured { background: #fff; border-color: var(--primary); box-shadow: var(--shadow-lg); }
+    .popular-tag {
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .price-name { font-size: 1.08rem; font-weight: 800; margin-bottom: 6px; }
+    .price-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; }
+    .price-amount { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
+    .price-list { list-style: none; display: grid; gap: 9px; font-size: 0.89rem; color: var(--text-muted); margin-bottom: 22px; flex: 1; }
+    .price-list li::before { content: "✔ "; color: var(--accent); font-weight: 800; }
+
+    .quote-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 26px;
+      align-items: start;
+    }
+    .quote-group { margin-bottom: 18px; }
+    .quote-group h4 { font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
+    .option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .opt-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      background: #fff;
+    }
+    .opt-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-title { font-weight: 700; font-size: 0.88rem; display: block; }
+    .opt-price { font-size: 0.82rem; color: var(--primary); font-weight: 700; }
+
+    .quote-summary {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .quote-lines {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.86rem;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .quote-lines li { display: flex; justify-content: space-between; gap: 8px; }
+    .quote-total-val { font-size: 1.7rem; font-weight: 800; color: #34d399; }
+    .quote-note {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .step-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .step-num { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 800; display: grid; place-items: center; margin-bottom: 10px; }
+
+    .site-footer { background: #0f172a; color: #cbd5e1; padding: 34px 0; font-size: 0.88rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+
+    .floating-cta {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--momo);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(165, 0, 100, 0.35);
+      font-family: inherit;
+    }
+
+    /* Order & MoMo Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .qr-switch { display: flex; gap: 8px; margin-bottom: 10px; }
+    .qr-switch button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qr-switch button.active { border-color: var(--momo); background: #fdf2f8; color: var(--momo); }
+    .qr-stage {
+      background: #f8fafc;
+      border: 1.5px dashed #f472b6;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .qr-stage img { max-width: 220px; width: 100%; border-radius: 10px; background: #fff; padding: 5px; border: 1px solid var(--border); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .grid-3, .quote-box { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .option-grid, .steps-grid, .hero-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-logo" id="brandInitial">TD</span>
+        <span id="headerBrandName">TD Digital Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./tao-menu-ngay.html" class="nav-highlight">⚡ Tự Tạo Menu QR 99k</a>
+        <a href="#demos">Sản phẩm mẫu</a>
+        <a href="#pricing">Bảng giá</a>
+        <a href="#quote-builder">Tính chi phí</a>
+      </nav>
+      <button type="button" id="headerOrderBtn" class="header-cta">
+        Đặt Hàng &amp; Quét QR MoMo
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-badge">✓ Xem bản nháp miễn phí hoặc tự tạo lấy file ngay trong 60 giây</span>
+          <h1>
+            Thiết Kế <span>Web Chốt Đơn, Menu Điện Tử QR</span> &amp; Tool Tự Động Hóa — Bàn Giao Trong 24h, Vốn Duy Trì <span>0đ/Tháng</span>
+          </h1>
+          <p class="hero-desc">
+            Giải pháp gọn nhẹ dành cho Chủ Quán Cafe, Nhà Hàng, Spa, Phòng Khám và Shop Online.
+            Thanh toán chuyển khoản MoMo / VietQR tự động, không tốn phí duy trì app hàng tháng.
+          </p>
+          <div class="hero-actions">
+            <a href="./tao-menu-ngay.html" class="btn btn-momo">⚡ Tự Tạo Menu QR Lấy Ngay (Chỉ 99.000đ)</a>
+            <a href="#demos" class="btn btn-primary">Xem 3 Bản Demo Chạy Thật</a>
+            <a href="#quote-builder" class="btn btn-outline">Tính Chi Phí Trọn Gói</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item"><strong>99.000đ</strong><span>Tự tạo Menu QR lấy ngay</span></div>
+            <div class="stat-item"><strong>0đ / Tháng</strong><span>Không phí duy trì app</span></div>
+            <div class="stat-item"><strong>24 Giờ</strong><span>Thiết kế theo yêu cầu riêng</span></div>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <h3>Vì sao chủ quán &amp; chủ shop chọn giải pháp này?</h3>
+          <ul class="benefit-list">
+            <li><span class="check-dot">✓</span><span><strong>Không mất % hoa hồng:</strong> Khách quét mã đặt món hoặc đặt lịch trực tiếp, tiền về thẳng tài khoản MoMo/Ngân hàng của bạn.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Tạo mã VietQR đúng từng đồng:</strong> Khách không cần nhập tay số tài khoản hay số tiền.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Sở hữu trọn đời mã nguồn:</strong> Đưa lên mạng miễn phí trọn đời hoặc gắn tên miền riêng.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Thanh toán tiện lợi qua MoMo / VietQR:</strong> Hỗ trợ quét mã từ mọi ứng dụng Ngân hàng và ví điện tử.</span></li>
+          </ul>
+          <div class="hero-card-footer">
+            <span>Phụ trách: <strong id="heroOwnerName">Tấn Đức</strong></span>
+            <button type="button" id="heroQuickOrderBtn" style="background:none;border:none;color:#38bdf8;font-weight:800;cursor:pointer;font-family:inherit;">Đặt làm ngay →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="demos">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Trải nghiệm trực tiếp</span>
+          <h2>3 Sản Phẩm Mẫu Thực Tế — Bấm Để Dùng Thử Ngay</h2>
+          <p>Bạn có thể bấm chọn món, đặt lịch hoặc xử lý file đơn hàng thử ngay lập tức trên điện thoại và máy tính.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="demo-card">
+            <div class="demo-banner cafe">
+              <span class="demo-pill">Ngách F&amp;B • Cafe / Trà Sữa / Nhà Hàng</span>
+              <h3>Hệ Thống Menu QR Đặt Món &amp; Tự Tạo Mã VietQR</h3>
+            </div>
+            <div class="demo-body">
+              <div class="demo-meta"><span>Bàn giao: <strong>Trong 24h</strong></span><span>Giá: <strong>99k – 1.290k</strong></span></div>
+              <ul class="demo-features">
+                <li>Tìm món nhanh, chọn Size, Đường/Đá, Topping, ghi chú</li>
+                <li>Chọn Bàn 01–15 hoặc Đặt giao tận nơi</li>
+                <li>Tự sinh mã VietQR đúng tổng tiền &amp; nội dung bàn</li>
+                <li>Xuất phiếu đơn chi tiết gửi về Zalo quán</li>
+              </ul>
+              <a href="./demos/qr-menu/index.html" class="demo-link">Mở Xem Bản Demo Chạy Thật →</a>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-banner spa">
+              <span class="demo-pill">Ngách Làm Đẹp • Spa / Nha Khoa</span>
+              <h3>Landing Page Cao Cấp Đặt Lịch &amp; Chốt Sale</h3>
+            </div>
+            <div class="demo-body">
+              <div class="demo-meta"><span>Bàn giao: <strong>24h – 48h</strong></span><span>Giá: <strong>690k – 1.290k</strong></span></div>
+              <ul class="demo-features">
+                <li>Giao diện sang trọng tạo niềm tin tăng tỷ lệ chốt</li>
+                <li>Bộ lọc gợi ý gói liệu trình theo nhu cầu khách</li>
+                <li>Form đặt lịch kiểm tra SĐT hợp lệ &amp; giữ mã ưu đãi</li>
+                <li>Kết nối xác nhận lịch hẹn trực tiếp qua Zalo</li>
+              </ul>
+              <a href="./demos/landing-spa/index.html" class="demo-link">Mở Xem Bản Demo Chạy Thật →</a>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-banner tool">
+              <span class="demo-pill">Ngách TMĐT • Shopee / TikTok / FB</span>
+              <h3>Tool Lọc Đơn Trùng, Chuẩn Hóa SĐT &amp; Khách VIP</h3>
+            </div>
+            <div class="demo-body">
+              <div class="demo-meta"><span>Bàn giao: <strong>24h – 72h</strong></span><span>Giá: <strong>99k – 2.490k</strong></span></div>
+              <ul class="demo-features">
+                <li>Kéo thả file CSV hoặc dán thẳng bảng từ Excel</li>
+                <li>Tự sửa đầu +84/84 về 0xxxxxxxxx, bắt lỗi SĐT sai</li>
+                <li>Gộp lịch sử mua để xếp hạng Khách VIP tự động</li>
+                <li>Xuất file Excel CSV tiếng Việt chuẩn không lỗi font</li>
+              </ul>
+              <a href="./demos/shop-tool/index.html" class="demo-link">Mở Xem Bản Demo Chạy Thật →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="auto-banner">
+          <div>
+            <h3>⚡ Muốn Có Web Menu QR Riêng Ngay Lập Tức Không Cần Chờ?</h3>
+            <p>Dùng công cụ tự tạo tự động của chúng tôi: nhập tên quán, thực đơn, tài khoản ngân hàng của bạn → xem trước trực tiếp → thanh toán 99.000đ qua MoMo/VietQR là tải ngay file web hoàn chỉnh dùng trọn đời!</p>
+          </div>
+          <a href="./tao-menu-ngay.html" class="btn" style="background:#fbbf24;color:#0f172a;">Tự Tạo Menu QR Ngay (99k) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pricing-section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Bảng giá minh bạch</span>
+          <h2>Đầu Tư Một Lần — Sử Dụng Trọn Đời</h2>
+        </div>
+        <div class="grid-3">
+          <div class="price-card">
+            <div class="price-name">Gói Tự Tạo Nhanh / Khởi Động</div>
+            <div class="price-sub">Ra mắt nhanh ngay trong ngày với chi phí siêu tiết kiệm</div>
+            <div class="price-amount">99k – 690k</div>
+            <ul class="price-list">
+              <li>Tự tạo Menu QR lấy file ngay: <strong>99.000đ</strong></li>
+              <li>Thiết kế trọn gói chuẩn thương hiệu: <strong>690.000đ</strong></li>
+              <li>Tối ưu hiển thị mượt trên mọi điện thoại</li>
+              <li>Không thu bất kỳ phí duy trì tháng nào</li>
+            </ul>
+            <a href="./tao-menu-ngay.html" class="btn btn-momo">Tự Tạo Ngay Chỉ 99.000đ</a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="popular-tag">BÁN CHẠY NHẤT</span>
+            <div class="price-name">Gói Chuyên Nghiệp Trọn Gói</div>
+            <div class="price-sub">Đội ngũ làm hoàn chỉnh từ A–Z theo yêu cầu quán/spa</div>
+            <div class="price-amount">1.290.000đ</div>
+            <ul class="price-list">
+              <li>Thiết kế riêng Logo, Màu sắc, Nhập sẵn tới 50 món</li>
+              <li>Tích hợp tạo mã VietQR tự động theo từng đơn</li>
+              <li>Nút đẩy chi tiết đơn / lịch hẹn về Zalo của bạn</li>
+              <li>Đưa web lên mạng miễn phí trọn đời &amp; tặng ảnh QR bàn</li>
+            </ul>
+            <a href="#quote-builder" class="btn btn-primary" onclick="selectBasePackage('pro')">Chọn Gói Chuyên Nghiệp</a>
+          </div>
+
+          <div class="price-card">
+            <div class="price-name">Gói Tool Tự Động Hóa Excel</div>
+            <div class="price-sub">Thiết kế riêng cho shop Shopee, TikTok, kho hàng</div>
+            <div class="price-amount">990k – 2.490k</div>
+            <ul class="price-list">
+              <li>Gộp file đơn hàng đa sàn, lọc trùng, chuẩn hóa SĐT</li>
+              <li>Phân loại Khách VIP tự động theo chi tiêu</li>
+              <li>Xuất Excel CSV tiếng Việt chuẩn, giữ số 0 đầu</li>
+              <li>Xử lý 100% cục bộ trên máy, bảo mật tuyệt đối</li>
+            </ul>
+            <a href="#quote-builder" class="btn btn-outline" onclick="selectBasePackage('tool')">Đặt Làm Tool Riêng</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quote-builder">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Đặt làm trọn gói</span>
+          <h2>Tính Chi Phí &amp; Đặt Hàng Nhanh Qua MoMo / VietQR</h2>
+          <p>Tích chọn nhu cầu của bạn, hệ thống tính sẵn chi phí và mở mã QR cọc 50% hoặc gửi yêu cầu làm bản nháp trước.</p>
+        </div>
+
+        <div class="quote-box">
+          <div>
+            <div class="quote-group">
+              <h4>1. Chọn loại sản phẩm chính</h4>
+              <div class="option-grid">
+                <label class="opt-card active">
+                  <input type="radio" name="basePkg" value="690000" data-label="Menu QR / Landing Page (Khởi Động)" checked>
+                  <div><span class="opt-title">Menu QR / Landing Page Cơ Bản</span><span class="opt-price">690.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="radio" name="basePkg" value="1290000" data-label="Web Chốt Đơn / Menu QR Chuyên Nghiệp">
+                  <div><span class="opt-title">Bản Chuyên Nghiệp Full Tính Năng</span><span class="opt-price">1.290.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="radio" name="basePkg" value="1490000" data-label="Tool Xử Lý Excel / Lọc Đơn Tự Động">
+                  <div><span class="opt-title">Tool Tự Động Hóa Excel / CSV</span><span class="opt-price">1.490.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="radio" name="basePkg" value="2490000" data-label="Combo Web + Tool Tự Động Hóa">
+                  <div><span class="opt-title">Combo Web + Tool Riêng Theo Yêu Cầu</span><span class="opt-price">2.490.000đ</span></div>
+                </label>
+              </div>
+            </div>
+
+            <div class="quote-group" style="margin-bottom:0;">
+              <h4>2. Chọn tiện ích bổ sung (nếu cần)</h4>
+              <div class="option-grid">
+                <label class="opt-card">
+                  <input type="checkbox" class="addon-chk" value="200000" data-label="Tích hợp VietQR tự động theo đơn">
+                  <div><span class="opt-title">Tích hợp VietQR tự động</span><span class="opt-price">+200.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="checkbox" class="addon-chk" value="150000" data-label="Nút đẩy phiếu đơn sang Zalo">
+                  <div><span class="opt-title">Nút đẩy đơn chi tiết về Zalo</span><span class="opt-price">+150.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="checkbox" class="addon-chk" value="250000" data-label="Nhập liệu hộ tới 50 món / sản phẩm">
+                  <div><span class="opt-title">Nhập liệu hộ (tới 50 món/SP)</span><span class="opt-price">+250.000đ</span></div>
+                </label>
+                <label class="opt-card">
+                  <input type="checkbox" class="addon-chk" value="300000" data-label="Hỗ trợ gắn tên miền riêng">
+                  <div><span class="opt-title">Hỗ trợ gắn tên miền riêng</span><span class="opt-price">+300.000đ</span></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-summary">
+            <h4>Tóm tắt báo giá dự kiến</h4>
+            <ul class="quote-lines" id="quoteLines"></ul>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+              <span>Tổng chi phí:</span>
+              <span class="quote-total-val" id="quoteTotal">690.000đ</span>
+            </div>
+            <div style="font-size:0.83rem;color:#cbd5e1;">
+              Đặt cọc 50% khi triển khai: <strong id="quoteDeposit" style="color:#fff;">345.000đ</strong>
+            </div>
+            <input type="text" id="quoteClientShop" class="quote-note" placeholder="Nhập tên quán / shop của bạn (tùy chọn)">
+            <button type="button" class="btn btn-accent" style="width:100%;" id="openOrderModalBtn">
+              Đặt Hàng &amp; Thanh Toán Cọc Qua MoMo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="process" style="padding-top:10px;">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Quy trình 4 bước</span>
+          <h2>An Toàn Tuyệt Đối — Nhận Đủ Giá Trị Mới Thanh Toán Đủ</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="step-num">1</div><h4>Gửi thông tin</h4><p>Để lại tên quán, SĐT Zalo của bạn và nhu cầu thiết kế trong form đặt hàng.</p></div>
+          <div class="step-card"><div class="step-num">2</div><h4>Nhận bản nháp</h4><p>Xem trước giao diện thực tế mang đúng tên thương hiệu của bạn trong vài giờ.</p></div>
+          <div class="step-card"><div class="step-num">3</div><h4>Cọc 50% qua MoMo</h4><p>Quét mã MoMo/VietQR tự động điền đúng số tiền cọc khi đã ưng ý bản nháp.</p></div>
+          <div class="step-card"><div class="step-num">4</div><h4>Bàn giao trọn đời</h4><p>Đưa lên mạng chạy thật 24/7, bàn giao toàn bộ file và hướng dẫn sử dụng.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong id="footerBrandName" style="color:#fff;">TD Digital Studio</strong> — Giải Pháp Web, Menu QR &amp; Tool Tự Động Hóa</div>
+      <div>Email hỗ trợ: <strong id="footerEmail" style="color:#fff;">tanduc705@gmail.com</strong> • Nhận thanh toán MoMo / VietQR</div>
+    </div>
+  </footer>
+
+  <button type="button" id="floatingOrderBtn" class="floating-cta">💜 Đặt Làm / Quét QR MoMo</button>
+
+  <!-- Order & MoMo/VietQR Modal -->
+  <div class="overlay" id="orderModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1.1rem;font-weight:800;">Gửi Yêu Cầu Đặt Hàng &amp; Thanh Toán MoMo</h3>
+        <button type="button" id="closeOrderModalBtn" style="border:1px solid var(--border);background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;">✕</button>
+      </div>
+
+      <div id="orderSummaryText" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.83rem;margin-bottom:12px;white-space:pre-wrap;"></div>
+
+      <div class="qr-switch">
+        <button type="button" class="active" data-qr="dynamic">Mã VietQR Tự Điền Tiền Cọc</button>
+        <button type="button" data-qr="momo">Ảnh QR MoMo Gốc (Mọi Ví &amp; Bank)</button>
+      </div>
+
+      <div class="qr-stage">
+        <img id="modalQrImg" src="./assets/momo-qr-card.png" alt="QR Thanh Toán MoMo">
+        <div id="modalQrCaption" style="font-size:0.79rem;color:var(--text-muted);margin-top:6px;"></div>
+      </div>
+
+      <form id="orderSubmitForm">
+        <input type="text" id="ordCustName" class="field" placeholder="Tên của bạn / Tên quán *" required>
+        <input type="tel" id="ordCustPhone" class="field" placeholder="SĐT Zalo của bạn để bên mình gửi bản nháp *" required>
+        <textarea id="ordCustNote" class="field" style="min-height:72px;" placeholder="Ghi chú yêu cầu hoặc 4 số cuối mã GD nếu đã chuyển cọc"></textarea>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Gửi Yêu Cầu Đặt Hàng &amp; Xác Nhận</button>
+      </form>
+
+      <div id="orderSentBox" style="display:none;margin-top:12px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:12px;border-radius:12px;font-size:0.84rem;">
+        <strong>✓ Đã ghi nhận yêu cầu của bạn &amp; gửi tới Tấn Đức!</strong><br>
+        Mình đã copy sẵn tóm tắt đơn hàng để bạn lưu lại.
+        <div style="margin-top:6px;">
+          <a href="#" id="orderMailtoLink" style="color:#047857;font-weight:700;text-decoration:underline;">Bấm vào đây để mở Email gửi trực tiếp nếu cần gấp →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      var utils = window.MM_UTILS;
+      var cfg = utils.getConfig();
+      var hasZalo = utils.hasZalo();
+      var zaloUrl = utils.getZaloUrl(cfg.zaloPhone);
+
+      function initials(name) {
+        var parts = String(name || 'TD').trim().split(/\s+/);
+        return parts.length >= 2 ? (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase() : String(name || 'TD').slice(0, 2).toUpperCase();
+      }
+
+      document.getElementById('brandInitial').textContent = initials(cfg.brandName);
+      document.getElementById('headerBrandName').textContent = cfg.brandName;
+      document.getElementById('footerBrandName').textContent = cfg.brandName;
+      document.getElementById('heroOwnerName').textContent = cfg.ownerName;
+      document.getElementById('footerEmail').textContent = cfg.email;
+
+      var baseInputs = Array.prototype.slice.call(document.querySelectorAll('input[name="basePkg"]'));
+      var addonInputs = Array.prototype.slice.call(document.querySelectorAll('.addon-chk'));
+      var quoteLinesEl = document.getElementById('quoteLines');
+      var quoteTotalEl = document.getElementById('quoteTotal');
+      var quoteDepositEl = document.getElementById('quoteDeposit');
+
+      function updateQuoteUI() {
+        var total = 0;
+        var linesHtml = '';
+        var selectedBase = null;
+
+        baseInputs.forEach(function (inp) {
+          var card = inp.closest('.opt-card');
+          if (inp.checked) {
+            card.classList.add('active');
+            selectedBase = inp;
+            var price = Number(inp.value) || 0;
+            total += price;
+            linesHtml += '<li><span>' + inp.getAttribute('data-label') + '</span><strong>' + utils.formatVND(price) + '</strong></li>';
+          } else {
+            card.classList.remove('active');
+          }
+        });
+
+        addonInputs.forEach(function (chk) {
+          var card = chk.closest('.opt-card');
+          if (chk.checked) {
+            card.classList.add('active');
+            var price = Number(chk.value) || 0;
+            total += price;
+            linesHtml += '<li><span>+ ' + chk.getAttribute('data-label') + '</span><strong>' + utils.formatVND(price) + '</strong></li>';
+          } else {
+            card.classList.remove('active');
+          }
+        });
+
+        quoteLinesEl.innerHTML = linesHtml;
+        quoteTotalEl.textContent = utils.formatVND(total);
+        quoteDepositEl.textContent = utils.formatVND(Math.round(total * 0.5));
+        return { total: total, deposit: Math.round(total * 0.5), selectedBase: selectedBase };
+      }
+
+      baseInputs.forEach(function (inp) { inp.addEventListener('change', updateQuoteUI); });
+      addonInputs.forEach(function (chk) { chk.addEventListener('change', updateQuoteUI); });
+
+      window.selectBasePackage = function (kind) {
+        var targetIndex = 0;
+        if (kind === 'pro') targetIndex = 1;
+        if (kind === 'tool') targetIndex = 2;
+        if (baseInputs[targetIndex]) {
+          baseInputs[targetIndex].checked = true;
+          updateQuoteUI();
+        }
+      };
+
+      var modalQrMode = 'dynamic';
+      function getOrderSummaryText() {
+        var state = updateQuoteUI();
+        var shopName = document.getElementById('quoteClientShop').value.trim() || 'Chưa nhập tên quán/shop';
+        var addons = [];
+        addonInputs.forEach(function (chk) {
+          if (chk.checked) addons.push('+ ' + chk.getAttribute('data-label') + ' (' + utils.formatVND(chk.value) + ')');
+        });
+        return {
+          state: state,
+          text: [
+            '• Quán/Shop: ' + shopName,
+            '• Gói chính: ' + (state.selectedBase ? state.selectedBase.getAttribute('data-label') : '') + ' (' + utils.formatVND(state.selectedBase ? state.selectedBase.value : 0) + ')',
+            '• Tiện ích: ' + (addons.length ? addons.join(', ') : 'Không có'),
+            '• Tổng dự kiến: ' + utils.formatVND(state.total) + ' | Cọc 50%: ' + utils.formatVND(state.deposit)
+          ].join('\n')
+        };
+      }
+
+      function refreshModalQr() {
+        var info = getOrderSummaryText();
+        var img = document.getElementById('modalQrImg');
+        var cap = document.getElementById('modalQrCaption');
+        if (modalQrMode === 'dynamic') {
+          img.onerror = function () { img.onerror = null; img.src = utils.getStaticQrUrl('./'); };
+          img.src = utils.getVietQrUrl({ amount: info.state.deposit, addInfo: 'COC THIET KE WEB', basePrefix: './' });
+          cap.textContent = 'Quét bằng App Ngân hàng hoặc MoMo — Tự điền sẵn ' + utils.formatVND(info.state.deposit) + ' (' + cfg.bankAccountName + ' • ' + cfg.bankAccountNo + ')';
+        } else {
+          img.onerror = null;
+          img.src = utils.getStaticQrUrl('./');
+          cap.textContent = 'Ảnh QR MoMo chính chủ ' + cfg.bankAccountName + ' (' + cfg.bankAccountNo + ')';
+        }
+      }
+
+      function openOrderModal() {
+        var info = getOrderSummaryText();
+        document.getElementById('orderSummaryText').textContent = info.text;
+        document.getElementById('orderSentBox').style.display = 'none';
+        refreshModalQr();
+        document.getElementById('orderModal').classList.add('open');
+      }
+
+      function handleCtaAction() {
+        if (hasZalo && zaloUrl) {
+          utils.copyText(getOrderSummaryText().text);
+          window.open(zaloUrl, '_blank', 'noopener');
+        } else {
+          openOrderModal();
+        }
+      }
+
+      document.getElementById('headerOrderBtn').addEventListener('click', handleCtaAction);
+      document.getElementById('heroQuickOrderBtn').addEventListener('click', handleCtaAction);
+      document.getElementById('floatingOrderBtn').addEventListener('click', handleCtaAction);
+      document.getElementById('openOrderModalBtn').addEventListener('click', openOrderModal);
+      document.getElementById('closeOrderModalBtn').addEventListener('click', function () {
+        document.getElementById('orderModal').classList.remove('open');
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll('.qr-switch button')).forEach(function (b) {
+        b.addEventListener('click', function () {
+          Array.prototype.slice.call(document.querySelectorAll('.qr-switch button')).forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          modalQrMode = b.getAttribute('data-qr');
+          refreshModalQr();
+        });
+      });
+
+      document.getElementById('orderSubmitForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var custName = document.getElementById('ordCustName').value.trim();
+        var custPhone = document.getElementById('ordCustPhone').value.trim();
+        var custNote = document.getElementById('ordCustNote').value.trim();
+        var info = getOrderSummaryText();
+
+        var fullBody = [
+          'Khách hàng: ' + custName,
+          'Zalo/SĐT: ' + custPhone,
+          info.text,
+          'Ghi chú: ' + (custNote || 'Không có')
+        ].join('\n');
+
+        utils.copyText(fullBody);
+        utils.sendOrderEmail({
+          _subject: '[ĐƠN ĐẶT HÀNG MỚI] ' + custName + ' - ' + utils.formatVND(info.state.total),
+          khachHang: custName,
+          zaloKhach: custPhone,
+          chiTiet: info.text,
+          ghiChu: custNote || 'Không có'
+        });
+        document.getElementById('orderMailtoLink').href = utils.getMailtoUrl('[Đặt hàng] ' + custName, fullBody);
+        document.getElementById('orderSentBox').style.display = 'block';
+      });
+
+      updateQuoteUI();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool Xử Lý Đơn Hàng, Chuẩn Hóa SĐT &amp; Lọc Khách Hàng VIP Excel/CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --momo: #a50064;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .demo-topbar { background: #0f172a; color: #f8fafc; padding: 10px 16px; font-size: 0.84rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .demo-topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-pill-btn { padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; text-decoration: none; color: #fff; background: rgba(255, 255, 255, 0.14); }
+    .top-pill-btn.momo { background: var(--momo); }
+    .top-pill-btn.pro { background: var(--primary); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 22px 18px 50px; }
+    .hero-bar {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero-bar h1 { font-size: 1.42rem; font-weight: 800; margin-bottom: 4px; }
+    .hero-bar p { font-size: 0.9rem; color: #dbeafe; }
+
+    .input-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .panel h3 { font-size: 1rem; font-weight: 800; margin-bottom: 10px; }
+    .drop-zone { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 14px; padding: 22px 16px; text-align: center; cursor: pointer; margin-bottom: 12px; }
+    .drop-zone.dragover { background: #dbeafe; border-color: var(--primary); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 10px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-momo { background: var(--momo); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+
+    .paste-area { width: 100%; height: 138px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; resize: vertical; margin-bottom: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .kpi-card span { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .kpi-card strong { font-size: 1.35rem; font-weight: 800; }
+
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-btn { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; font-size: 0.83rem; cursor: pointer; font-family: inherit; }
+    .f-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .search-box { padding: 9px 13px; border-radius: 10px; border: 1.5px solid var(--border); min-width: 240px; font-family: inherit; font-size: 0.88rem; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 800; color: #334155; white-space: nowrap; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; }
+    .b-vip { background: #fef3c7; color: #b45309; }
+    .b-loyal { background: #dbeafe; color: #1d4ed8; }
+    .b-new { background: #f1f5f9; color: #475569; }
+    .b-err { background: #fee2e2; color: #dc2626; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .overlay.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 20px; padding: 22px; }
+    .field { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.9rem; margin-bottom: 10px; }
+
+    @media (max-width: 960px) { .input-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="demo-topbar">
+    <span>Đây là sản phẩm mẫu thực tế — Nhận tùy biến tool Excel theo đúng file của shop bạn</span>
+    <div class="demo-topbar-actions">
+      <a href="../../index.html" class="top-pill-btn">← Trang Giới Thiệu</a>
+      <a href="../../tao-menu-ngay.html" class="top-pill-btn momo">⚡ Tự Tạo Bản Riêng Lấy Ngay (99k)</a>
+      <a href="../../index.html#quote-builder" class="top-pill-btn pro">Đặt Thiết Kế Trọn Gói</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="hero-bar">
+      <div>
+        <h1>⚡ Tool Xử Lý Đơn Hàng, Chuẩn Hóa SĐT &amp; Lọc Khách VIP Tự Động</h1>
+        <p>Dành cho chủ shop Shopee, TikTok, Facebook — Chạy 100% trên trình duyệt, không lộ dữ liệu khách hàng ra ngoài.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="loadSampleBtn" style="background:#fbbf24;color:#0f172a;">
+          ✨ Nạp Ngay 45 Đơn Hàng Mẫu
+        </button>
+        <button type="button" class="btn btn-momo" id="openToolPayBtn">
+          💎 Mua Bản Tùy Biến Riêng / Ủng Hộ Qua MoMo (99k)
+        </button>
+      </div>
+    </section>
+
+    <section class="input-grid">
+      <div class="panel">
+        <h3>Cách 1: Tải lên file .CSV / .TXT từ máy tính</h3>
+        <div class="drop-zone" id="dropZone">
+          <div style="font-size:1.8rem;margin-bottom:6px;">📂</div>
+          <strong>Kéo thả file CSV vào đây hoặc bấm để chọn file</strong>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Hỗ trợ định dạng cột: Mã đơn, Tên khách, SĐT, Sản phẩm, Thành tiền</div>
+          <input type="file" id="fileInput" accept=".csv,.txt" style="display:none;">
+        </div>
+        <button type="button" class="btn btn-outline" style="width:100%;" id="chooseFileBtn">Chọn File CSV Từ Máy</button>
+      </div>
+
+      <div class="panel">
+        <h3>Cách 2: Dán trực tiếp bảng copy từ Excel / Google Sheets</h3>
+        <textarea id="pasteInput" class="paste-area" placeholder="Dán dữ liệu vào đây (hỗ trợ dấu phẩy, chấm phẩy hoặc Tab copy từ Excel)..."></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="processPasteBtn">Phân Tích &amp; Làm Sạch Dữ Liệu</button>
+          <button type="button" class="btn btn-accent" id="exportCsvBtn">Tải Xuất File Excel CSV Sạch (Chuẩn Tiếng Việt)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Tổng dòng đầu vào</span><strong id="kpiRows">0</strong></div>
+      <div class="kpi-card"><span>Đơn trùng đã lọc bỏ</span><strong id="kpiDupes" style="color:var(--warn);">0</strong></div>
+      <div class="kpi-card"><span>Khách hàng duy nhất</span><strong id="kpiCustomers" style="color:var(--primary);">0</strong></div>
+      <div class="kpi-card"><span>Khách VIP phát hiện</span><strong id="kpiVips" style="color:var(--accent);">0</strong></div>
+      <div class="kpi-card"><span>Tổng doanh thu sạch</span><strong id="kpiRevenue">0đ</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filter-tabs" id="filterTabs">
+          <button type="button" class="f-btn active" data-filter="all">Tất cả (<span id="cntAll">0</span>)</button>
+          <button type="button" class="f-btn" data-filter="vip">Chỉ Khách VIP (<span id="cntVip">0</span>)</button>
+          <button type="button" class="f-btn" data-filter="err">SĐT Lỗi Cần Gọi Lại (<span id="cntErr">0</span>)</button>
+        </div>
+        <input type="text" id="searchTable" class="search-box" placeholder="Tìm theo tên, SĐT hoặc sản phẩm...">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Khách hàng</th><th>SĐT Chuẩn Hóa</th><th>SĐT Gốc</th><th>Số đơn</th><th>Tổng chi tiêu</th><th>Sản phẩm đã mua</th><th>Phân loại</th>
+            </tr>
+          </thead>
+          <tbody id="resultTbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px;">Hãy bấm nút màu vàng <strong>"Nạp Ngay 45 Đơn Hàng Mẫu"</strong> ở trên để xem kết quả ngay!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MoMo Custom Excel Tool Modal -->
+  <div class="overlay" id="toolPayModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1.08rem;font-weight:800;">Đặt Tùy Biến Tool Excel / Ủng Hộ Qua MoMo (99k)</h3>
+        <button type="button" id="closeToolPayBtn" style="border:1px solid var(--border);background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;">✕</button>
+      </div>
+      <div style="background:#f8fafc;border:1.5px dashed #f472b6;border-radius:14px;padding:12px;text-align:center;margin-bottom:12px;">
+        <img id="toolMomoQrImg" src="../../assets/momo-qr-card.png" alt="QR MoMo" style="max-width:215px;width:100%;border-radius:10px;background:#fff;padding:4px;border:1px solid var(--border);">
+        <div id="toolQrCaption" style="font-size:0.78rem;color:var(--muted);margin-top:6px;"></div>
+      </div>
+      <form id="toolReqForm">
+        <input type="text" id="trShop" class="field" placeholder="Tên shop / Tên của bạn *" required>
+        <input type="tel" id="trPhone" class="field" placeholder="SĐT Zalo của bạn để nhận file tool *" required>
+        <textarea id="trDesc" class="field" style="min-height:74px;" placeholder="Mô tả các cột Excel bạn muốn tự động xử lý hoặc 4 số cuối mã GD MoMo..."></textarea>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Gửi Yêu Cầu Tùy Biến Về Email Tấn Đức</button>
+      </form>
+      <div id="toolSentMsg" style="display:none;margin-top:10px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:10px;border-radius:10px;font-size:0.83rem;">
+        ✓ Đã gửi yêu cầu thành công! <a href="#" id="toolMailtoFallback" style="font-weight:700;text-decoration:underline;color:#047857;">Mở Email dự phòng →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../config.js"></script>
+  <script>
+    (function () {
+      var utils = window.MM_UTILS;
+      var cfg = utils.getConfig();
+      var currentCustomers = [];
+      var currentFilter = 'all';
+      var currentSearch = '';
+
+      function buildSampleCsv() {
+        return [
+          'MaDon,TenKhach,SDT,SanPham,ThanhTien',
+          'SP001,Nguyễn Thị Lan,+84 912.345.678,Kem chống nắng Anessa,450000',
+          'SP002,Trần Minh Tuấn,84987-654-321,Áo Polo nam cao cấp,320000',
+          'SP003,Lê Thu Hương,905 111 222,Serum Vitamin C,580000',
+          'SP004,Phạm Quốc Bảo,0933445566,Tai nghe Bluetooth Pro,690000',
+          'SP005,Nguyễn Thị Lan,0912345678,Sữa rửa mặt Cerave,380000',
+          'SP006,Vũ Ngọc Ánh,0978123456,Son kem lì Velvet,290000',
+          'SP007,Đặng Hải Nam,0909,Bình giữ nhiệt Lock&Lock,250000',
+          'SP008,Hoàng Mỹ Linh,84 918 222 333,Váy công sở thanh lịch,620000',
+          'SP009,Trần Minh Tuấn,0987654321,Quần kaki co giãn,410000',
+          'SP010,Bùi Văn Hùng,0389123456,Chuột không dây Logitech,350000',
+          'SP001,Nguyễn Thị Lan,+84 912.345.678,Kem chống nắng Anessa,450000',
+          'SP011,Lê Thu Hương,+84 905 111 222,Kem dưỡng ẩm B5,490000',
+          'SP012,Nguyễn Thị Lan,84912345678,Nước tẩy trang Bioderma,420000',
+          'SP013,Phạm Thị Mai,0966778899,Túi xách da PU,540000',
+          'SP014,Đỗ Quang Huy,0868112233,Sạc dự phòng 20000mAh,480000',
+          'SP015,Lê Thu Hương,0905111222,Mặt nạ ngủ cấp nước,360000',
+          'SP016,Trần Minh Tuấn,+84987654321,Thắt lưng da bò,390000',
+          'SP017,Ngô Thanh Trúc,0944556677,Bộ đồ ngủ lụa,310000',
+          'SP018,Phan Văn Khánh,12345,Cáp sạc nhanh Type-C,120000',
+          'SP019,Hoàng Mỹ Linh,0918222333,Áo sơ mi lụa trắng,450000',
+          'SP020,Phạm Quốc Bảo,84933445566,Ốp lưng chống sốc,150000',
+          'SP021,Vũ Ngọc Ánh,+84 978 123 456,Phấn phủ kiềm dầu,370000',
+          'SP022,Trần Ngọc Diệp,0777888999,Nước hoa mini 15ml,420000',
+          'SP023,Nguyễn Thị Lan,0912 345 678,Bông tẩy trang 200 miếng,95000',
+          'SP024,Lê Hoàng Long,0915667788,Giày thể thao chạy bộ,890000',
+          'SP025,Hoàng Mỹ Linh,+84 918.222.333,Chân váy xếp ly,380000',
+          'SP026,Trần Minh Tuấn,987654321,Áo khoác gió chống nước,520000',
+          'SP027,Phạm Thị Mai,84 966 778 899,Ví cầm tay nữ,360000',
+          'SP028,Vũ Ngọc Ánh,0978-123-456,Chì kẻ mày 2 đầu,140000',
+          'SP029,Đoàn Gia Bảo,0355667788,Bàn phím cơ mini,950000',
+          'SP030,Nguyễn Thị Thảo,0919887766,Máy sấy tóc ion âm,490000',
+          'SP031,Phạm Thị Mai,0966778899,Kính mát thời trang,280000',
+          'SP032,Lê Thu Hương,0905.111.222,Xịt khoáng dưỡng da,270000',
+          'SP008,Hoàng Mỹ Linh,84 918 222 333,Váy công sở thanh lịch,620000',
+          'SP033,Đỗ Quang Huy,+84 868112233,Giá đỡ điện thoại nhôm,180000',
+          'SP034,Trần Văn Sơn,0903,Bộ tua vít đa năng,190000',
+          'SP035,Lê Hoàng Long,84915667788,Tất thể thao combo 5 đôi,120000',
+          'SP036,Vũ Ngọc Ánh,0978123456,Kẹp bấm mi Nhật,110000',
+          'SP037,Nguyễn Thanh Tùng,0833445566,Đèn bàn học chống cận,420000',
+          'SP038,Phạm Quốc Bảo,0933-445-566,Chuột gaming LED,450000',
+          'SP039,Đoàn Gia Bảo,+84 355 667 788,Lót chuột cỡ lớn,160000',
+          'SP040,Trần Ngọc Diệp,84777888999,Sáp thơm phòng ngủ,210000',
+          'SP041,Nguyễn Thị Thảo,+84919887766,Lược gỡ rối cao cấp,145000',
+          'SP042,Hoàng Mỹ Linh,0918222333,Khăn choàng lụa,290000',
+          'SP043,Bùi Văn Hùng,0389.123.456,Túi chống sốc laptop,260000'
+        ].join('\n');
+      }
+
+      function splitLineSmart(line) {
+        if (line.indexOf('\t') !== -1) return line.split('\t');
+        if (line.indexOf(';') !== -1 && line.indexOf(',') === -1) return line.split(';');
+        var out = [], cur = '', inQuote = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === '"') inQuote = !inQuote;
+          else if (ch === ',' && !inQuote) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function normalizeVnPhone(raw) {
+        var digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return { phone: '', valid: false };
+        if (digits.indexOf('84') === 0 && digits.length >= 10) digits = '0' + digits.slice(2);
+        else if (digits.length === 9 && digits.charAt(0) !== '0') digits = '0' + digits;
+        return { phone: digits, valid: /^0[35789]\d{8}$/.test(digits) };
+      }
+
+      function processRawText(rawText) {
+        var lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) { alert('Dữ liệu đang trống. Vui lòng nạp file hoặc dán bảng đơn hàng!'); return; }
+        var firstCols = splitLineSmart(lines[0]).join(' ').toLowerCase();
+        var startIdx = (firstCols.indexOf('sdt') !== -1 || firstCols.indexOf('madon') !== -1 || firstCols.indexOf('khach') !== -1 || firstCols.indexOf('phone') !== -1) ? 1 : 0;
+
+        var totalInputRows = 0, dupesCount = 0, seenOrderIds = {}, customerMap = {}, totalRevenue = 0;
+        for (var i = startIdx; i < lines.length; i++) {
+          var cols = splitLineSmart(lines[i]);
+          if (cols.length < 3) continue;
+          totalInputRows += 1;
+          var orderId = cols[0] || ('ROW_' + i);
+          var custName = cols[1] || 'Khách lẻ';
+          var rawPhone = cols[2] || '';
+          var product = cols[3] || 'Sản phẩm';
+          var amount = Number(String(cols[4] || '').replace(/[^\d]/g, '')) || 0;
+          if (seenOrderIds[orderId]) { dupesCount += 1; continue; }
+          seenOrderIds[orderId] = true;
+          totalRevenue += amount;
+
+          var norm = normalizeVnPhone(rawPhone);
+          var key = norm.valid ? norm.phone : ('ERR_' + i + '_' + rawPhone);
+          if (!customerMap[key]) {
+            customerMap[key] = { name: custName, cleanPhone: norm.valid ? norm.phone : 'SĐT LỖI', rawPhone: rawPhone, valid: norm.valid, orders: 0, totalSpend: 0, products: [] };
+          }
+          customerMap[key].orders += 1;
+          customerMap[key].totalSpend += amount;
+          if (customerMap[key].products.indexOf(product) === -1) customerMap[key].products.push(product);
+        }
+
+        var list = Object.keys(customerMap).map(function (k) {
+          var c = customerMap[k];
+          if (!c.valid) { c.tier = 'err'; c.tierLabel = 'SĐT Lỗi'; }
+          else if (c.orders >= 3 || c.totalSpend >= 1000000) { c.tier = 'vip'; c.tierLabel = 'Khách VIP'; }
+          else if (c.orders === 2) { c.tier = 'loyal'; c.tierLabel = 'Khách quen'; }
+          else { c.tier = 'new'; c.tierLabel = 'Khách mới'; }
+          return c;
+        });
+        list.sort(function (a, b) { if (a.valid !== b.valid) return a.valid ? -1 : 1; return b.totalSpend - a.totalSpend; });
+        currentCustomers = list;
+
+        var vipCount = list.filter(function (c) { return c.tier === 'vip'; }).length;
+        var errCount = list.filter(function (c) { return !c.valid; }).length;
+        document.getElementById('kpiRows').textContent = totalInputRows;
+        document.getElementById('kpiDupes').textContent = dupesCount;
+        document.getElementById('kpiCustomers').textContent = list.filter(function (c) { return c.valid; }).length;
+        document.getElementById('kpiVips').textContent = vipCount;
+        document.getElementById('kpiRevenue').textContent = utils.formatVND(totalRevenue);
+        document.getElementById('cntAll').textContent = list.length;
+        document.getElementById('cntVip').textContent = vipCount;
+        document.getElementById('cntErr').textContent = errCount;
+        renderTable();
+      }
+
+      function renderTable() {
+        var tbody = document.getElementById('resultTbody');
+        var q = currentSearch.toLowerCase().trim();
+        var filtered = currentCustomers.filter(function (c) {
+          var matchTier = currentFilter === 'all' || (currentFilter === 'vip' && c.tier === 'vip') || (currentFilter === 'err' && !c.valid);
+          var matchSearch = !q || c.name.toLowerCase().indexOf(q) !== -1 || c.cleanPhone.toLowerCase().indexOf(q) !== -1 || c.rawPhone.toLowerCase().indexOf(q) !== -1 || c.products.join(', ').toLowerCase().indexOf(q) !== -1;
+          return matchTier && matchSearch;
+        });
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Không có dòng nào khớp bộ lọc hiện tại.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        filtered.forEach(function (c, idx) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + (idx + 1) + '</td><td><strong>' + c.name + '</strong></td>' +
+            '<td><strong style="color:' + (c.valid ? 'var(--primary)' : 'var(--danger)') + ';">' + c.cleanPhone + '</strong></td>' +
+            '<td style="color:var(--muted);">' + c.rawPhone + '</td><td><strong>' + c.orders + '</strong></td>' +
+            '<td><strong>' + utils.formatVND(c.totalSpend) + '</strong></td><td style="max-width:260px;">' + c.products.join(', ') + '</td>' +
+            '<td><span class="badge b-' + c.tier + '">' + c.tierLabel + '</span></td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('loadSampleBtn').addEventListener('click', function () {
+        var sample = buildSampleCsv();
+        document.getElementById('pasteInput').value = sample;
+        processRawText(sample);
+      });
+      document.getElementById('processPasteBtn').addEventListener('click', function () { processRawText(document.getElementById('pasteInput').value); });
+
+      var dropZone = document.getElementById('dropZone'), fileInput = document.getElementById('fileInput');
+      function handleFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) { var t = String(ev.target.result || ''); document.getElementById('pasteInput').value = t; processRawText(t); };
+        reader.readAsText(file, 'UTF-8');
+      }
+      document.getElementById('chooseFileBtn').addEventListener('click', function () { fileInput.click(); });
+      dropZone.addEventListener('click', function () { fileInput.click(); });
+      fileInput.addEventListener('change', function (e) { handleFile(e.target.files[0]); });
+      dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('dragover'); });
+      dropZone.addEventListener('drop', function (e) { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+      Array.prototype.slice.call(document.querySelectorAll('#filterTabs .f-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.slice.call(document.querySelectorAll('#filterTabs .f-btn')).forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active'); currentFilter = btn.getAttribute('data-filter'); renderTable();
+        });
+      });
+      document.getElementById('searchTable').addEventListener('input', function (e) { currentSearch = e.target.value; renderTable(); });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        if (!currentCustomers.length) { alert('Chưa có dữ liệu sạch để xuất!'); return; }
+        function csvCell(val) { return '"' + String(val || '').replace(/"/g, '""') + '"'; }
+        var lines = ['STT,TenKhachHang,SDTChuanHoa,SDTGoc,SoDon,TongChiTieu,SanPhamDaMua,PhanLoai'];
+        currentCustomers.forEach(function (c, idx) {
+          var phoneExcel = c.valid ? ('="' + c.cleanPhone + '"') : c.cleanPhone;
+          lines.push([idx + 1, csvCell(c.name), csvCell(phoneExcel), csvCell(c.rawPhone), c.orders, c.totalSpend, csvCell(c.products.join('; ')), csvCell(c.tierLabel)].join(','));
+        });
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'danh-sach-khach-hang-sach-vip.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      });
+
+      // MoMo Payment Modal for Custom Excel Tool
+      document.getElementById('openToolPayBtn').addEventListener('click', function () {
+        var img = document.getElementById('toolMomoQrImg');
+        img.onerror = function () { img.onerror = null; img.src = utils.getStaticQrUrl('../../'); };
+        img.src = utils.getVietQrUrl({ amount: 99000, addInfo: 'TUY BIEN TOOL EXCEL', basePrefix: '../../' });
+        document.getElementById('toolQrCaption').textContent = 'Quét MoMo / VietQR (99.000đ) — ' + cfg.bankAccountName + ' • ' + cfg.bankAccountNo;
+        document.getElementById('toolSentMsg').style.display = 'none';
+        document.getElementById('toolPayModal').classList.add('open');
+      });
+      document.getElementById('closeToolPayBtn').addEventListener('click', function () { document.getElementById('toolPayModal').classList.remove('open'); });
+      document.getElementById('toolReqForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var sName = document.getElementById('trShop').value.trim();
+        var sPhone = document.getElementById('trPhone').value.trim();
+        var sDesc = document.getElementById('trDesc').value.trim();
+        var body = 'Shop: ' + sName + '\nZalo: ' + sPhone + '\nYêu cầu: ' + sDesc;
+        utils.sendOrderEmail({ _subject: '[TOOL EXCEL 99K] ' + sName, khach: sName, zalo: sPhone, yeuCau: sDesc });
+        document.getElementById('toolMailtoFallback').href = utils.getMailtoUrl('[Tool Excel 99k] ' + sName, body);
+        document.getElementById('toolSentMsg').style.display = 'block';
+      });
+    })();
+  </script>
+</body>
+</html>
